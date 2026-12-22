@@ -1,11 +1,12 @@
 {
   "name": "jw-daily-scripture",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "description": "JW Daily Scripture — PWA gratuita: notifica mattutina e lettura del testo del giorno (wol.jw.org)",
   "private": true,
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "test": "node --test",
     "deploy": "npx vercel deploy --prod --yes"
   },
   "engines": {
