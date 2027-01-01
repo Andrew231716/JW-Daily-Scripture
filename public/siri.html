@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#799fcc" />
-    <title>Siri + CarPlay — lettura diretta</title>
+    <title>Siri — audio ufficiale JW.org o voce di Siri</title>
     <link rel="icon" href="/icons/icon-192.svg" type="image/svg+xml" />
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;1,400&display=swap"
@@ -19,7 +19,7 @@
           <div class="brand-mark" aria-hidden="true"><img src="/icons/mark.svg" alt="" /></div>
           <div>
             <p class="brand">JW Daily Scripture</p>
-            <p class="brand-sub">Lettura diretta con Siri</p>
+            <p class="brand-sub">Guida Siri</p>
           </div>
         </div>
       </div>
@@ -27,14 +27,41 @@
 
     <main class="stage guide">
       <section class="hero">
-        <h1 class="scripture" style="font-style: normal">Siri legge la scrittura del giorno</h1>
+        <h1 class="scripture" style="font-style: normal">Siri e la Scrittura del giorno</h1>
         <p class="lede">
-          La scorciatoia recupera il testo del giorno e lo fa leggere direttamente a Siri,
-          anche sull’uscita audio di CarPlay.
+          Hai due scelte: l’audio ufficiale JW.org, che si apre nell’app, oppure la
+          voce di Siri, che legge il testo senza aprire l’app e funziona anche in CarPlay.
         </p>
       </section>
 
       <article class="reading">
+        <h2>1. Audio ufficiale JW.org (consigliata)</h2>
+        <ol class="steps">
+          <li>In <strong>Comandi</strong> crea un nuovo comando personale.</li>
+          <li>Aggiungi l’azione <strong>Apri URL</strong> e incolla questo indirizzo:
+            <code id="officialLink">…</code>
+            <button type="button" class="secondary compact" id="copyOfficial">Copia</button>
+          </li>
+          <li>Rinomina il comando <strong>«Leggi la scrittura del giorno»</strong> e salvalo.</li>
+          <li>Di’: «Ehi Siri, leggi la scrittura del giorno».</li>
+        </ol>
+        <p class="source">
+          Si apre l’app e parte l’audio ufficiale JW.org. Nelle Impostazioni dell’app
+          lascia attive «Usa audio ufficiale JW.org» e l’avvio automatico della lettura.
+          Se iPhone blocca l’avvio automatico, tocca una volta
+          «Tocca per ascoltare con l’audio ufficiale JW.org».
+        </p>
+        <p class="actions">
+          <a class="primary link-btn" id="openOfficial" href="/?source=siri">Prova audio ufficiale</a>
+        </p>
+      </article>
+
+      <article class="reading">
+        <h2>2. Voce di Siri, anche in CarPlay</h2>
+        <p class="lede">
+          La scorciatoia recupera il testo del giorno e lo fa leggere direttamente a Siri,
+          anche sull’uscita audio di CarPlay. Non è l’audio ufficiale JW.org.
+        </p>
         <ol class="steps">
           <li>In <strong>Comandi</strong> crea un nuovo comando personale.</li>
           <li>Aggiungi l’azione <strong>URL</strong> e incolla questo indirizzo:
@@ -44,12 +71,15 @@
           <li>Aggiungi <strong>Ottieni contenuto di URL</strong> con metodo GET.</li>
           <li>Aggiungi <strong>Ottieni testo dall’input</strong> usando il risultato precedente.</li>
           <li>Aggiungi <strong>Pronuncia testo</strong> usando il risultato di “Ottieni testo dall’input”.</li>
-          <li>Salva e assegna la frase: «Ehi Siri, leggi la scrittura del giorno».</li>
+          <li>Salva e assegna una frase diversa dall’altra, per esempio:
+            «Ehi Siri, leggi la scrittura con Siri».</li>
         </ol>
         <p class="source">
-          Elimina eventuali azioni «Riproduci suono» o «Apri URL» rimaste nella scorciatoia
-          precedente: possono produrre solo un suono o interrompere la lettura. Con CarPlay
-          collegato, la voce segue l’uscita audio attiva.
+          Se tieni entrambe le scorciatoie, dai loro nomi diversi, altrimenti Siri
+          potrebbe avviare quella sbagliata. In questa scorciatoia elimina eventuali
+          azioni «Riproduci suono» o «Apri URL» rimaste da prima: possono produrre
+          solo un suono o interrompere la lettura. Con CarPlay collegato, la voce
+          segue l’uscita audio attiva.
         </p>
         <p class="actions">
           <a class="primary link-btn" id="openSpeak" href="#">Prova testo</a>
@@ -58,18 +88,26 @@
       </article>
     </main>
     <script>
-      const url = `${location.origin}/api/daily-speak`;
-      document.getElementById("speakLink").textContent = url;
-      document.getElementById("openSpeak").href = url;
-      document.getElementById("copySpeak").onclick = async () => {
-        const btn = document.getElementById("copySpeak");
-        try {
-          await navigator.clipboard.writeText(url);
-          btn.textContent = "Copiato";
-        } catch {
-          btn.textContent = "Seleziona e copia";
-        }
-      };
+      const officialUrl = `${location.origin}/?source=siri`;
+      const speakUrl = `${location.origin}/api/daily-speak`;
+      document.getElementById("officialLink").textContent = officialUrl;
+      document.getElementById("openOfficial").href = officialUrl;
+      document.getElementById("speakLink").textContent = speakUrl;
+      document.getElementById("openSpeak").href = speakUrl;
+      for (const [buttonId, url] of [
+        ["copyOfficial", officialUrl],
+        ["copySpeak", speakUrl],
+      ]) {
+        document.getElementById(buttonId).onclick = async () => {
+          const btn = document.getElementById(buttonId);
+          try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "Copiato";
+          } catch {
+            btn.textContent = "Seleziona e copia";
+          }
+        };
+      }
     </script>
   </body>
 </html>
