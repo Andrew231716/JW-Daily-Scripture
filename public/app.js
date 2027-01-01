@@ -598,7 +598,7 @@ function refreshSiriLink() {
   if (els.siriLink) els.siriLink.value = carPlayPlayerUrl(voiceId);
   if (els.siriHelp) {
     els.siriHelp.textContent =
-      "Comandi: URL → Ottieni contenuto di URL → Ottieni testo dall’input → Pronuncia testo. Elimina Riproduci suono: Siri legge sulla sorgente audio attiva, anche con CarPlay.";
+      "Guida Siri: audio ufficiale JW.org con «Apri URL», oppure voce di Siri/CarPlay con URL → Ottieni contenuto di URL → Ottieni testo dall’input → Pronuncia testo.";
   }
 }
 
