@@ -7,7 +7,7 @@ const { sendMp3 } = require("./lib/sendMp3");
 const pushConfigHandler = require("./api/push-config");
 const pushSubscriptionsHandler = require("./api/push-subscriptions");
 const pushCronHandler = require("./api/push-cron");
-const officialAudioHandler = require("./api/official-audio");
+const { fetchOfficialAudio } = require("./lib/officialAudio");
 
 const PORT = process.env.PORT || 3847;
 const app = express();
@@ -31,13 +31,18 @@ app.get("/api/voices", (_req, res) => {
   });
 });
 
-app.get("/api/official-audio", officialAudioHandler);
-
 app.get("/api/daily-text", async (_req, res) => {
   try {
     const payload = await fetchDailyText();
+    let officialAudio = null;
+    let officialAudioError = null;
+    try {
+      officialAudio = await fetchOfficialAudio(payload.date);
+    } catch (error) {
+      officialAudioError = String(error.message || error);
+    }
     res.set("Cache-Control", "public, max-age=300");
-    res.json(payload);
+    res.json({ ...payload, officialAudio, officialAudioError });
   } catch (error) {
     console.error(error);
     res.status(502).json({

@@ -330,11 +330,18 @@ function speakDevice(text, { fromGate = false } = {}) {
 
 function loadOfficialAudio() {
   if (officialAudio) return Promise.resolve(officialAudio);
+  if (daily && daily.officialAudio) {
+    officialAudio = daily.officialAudio;
+    return Promise.resolve(officialAudio);
+  }
   if (!officialAudioPromise) {
-    officialAudioPromise = fetchJson("/api/official-audio", 20000)
+    officialAudioPromise = fetchJson("/api/daily-text", 20000)
       .then((data) => {
-        officialAudio = data;
-        return data;
+        if (!data.officialAudio) {
+          throw new Error(data.officialAudioError || "Audio ufficiale non disponibile");
+        }
+        officialAudio = data.officialAudio;
+        return officialAudio;
       })
       .catch((error) => {
         officialAudioPromise = null;
