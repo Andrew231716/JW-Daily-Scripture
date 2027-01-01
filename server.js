@@ -4,6 +4,7 @@ const { fetchDailyText } = require("./lib/dailyText");
 const { synthesizeSpeech } = require("./lib/tts");
 const { ITALIAN_NEURAL_VOICES, DEFAULT_VOICE, resolveVoice } = require("./lib/voices");
 const { sendMp3 } = require("./lib/sendMp3");
+const { fetchOfficialAudioSegment } = require("./lib/officialAudioSegment");
 const pushConfigHandler = require("./api/push-config");
 const pushSubscriptionsHandler = require("./api/push-subscriptions");
 const pushCronHandler = require("./api/push-cron");
@@ -54,8 +55,19 @@ app.get("/api/daily-text", async (_req, res) => {
 
 app.get("/api/daily-audio", async (req, res) => {
   try {
-    const voice = resolveVoice(req.query.voice || DEFAULT_VOICE);
     const daily = await fetchDailyText();
+    if (req.query.source === "official") {
+      const cacheKey = `${daily.date}:official`;
+      let payload = audioCache.get(cacheKey);
+      if (!payload) {
+        const segment = await fetchOfficialAudioSegment(daily.date);
+        payload = { buffer: segment.buffer, voice: "JW.org ufficiale", date: segment.date };
+        audioCache.set(cacheKey, payload);
+      }
+      sendMp3(req, res, payload.buffer, { voice: payload.voice, date: payload.date });
+      return;
+    }
+    const voice = resolveVoice(req.query.voice || DEFAULT_VOICE);
     const cacheKey = `${daily.date}:${voice}`;
     let payload = audioCache.get(cacheKey);
     if (!payload) {
