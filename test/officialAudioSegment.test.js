@@ -31,3 +31,10 @@ test("fails clearly when no segment can be extracted", () => {
     /non ricavabile/
   );
 });
+
+test("drops the Xing header frame that describes the whole month", () => {
+  const monthly = Buffer.from(syntheticMp3(400));
+  monthly.write("Xing", 36, "latin1");
+  const segment = trimMp3Segment(monthly, 0, 5);
+  assert.ok(!segment.toString("latin1").includes("Xing"));
+});
