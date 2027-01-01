@@ -64,3 +64,12 @@ test("datedSourceUrl points at the exact day on wol.jw.org", () => {
     "https://wol.jw.org/it/wol/h/r6/lp-i/2026/12/22"
   );
 });
+
+test("accepts the ordinal first day of the month (1º gennaio)", () => {
+  const html = block({
+    date: "2027-01-01T00:00:00.000Z",
+    title: "Venerdì 1º gennaio",
+  });
+  const payload = extractDailyText(html, "2027-01-01");
+  assert.equal(payload.title, "Venerdì 1º gennaio");
+});
