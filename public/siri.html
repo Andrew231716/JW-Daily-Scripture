@@ -29,8 +29,8 @@
       <section class="hero">
         <h1 class="scripture" style="font-style: normal">Siri e la Scrittura del giorno</h1>
         <p class="lede">
-          Hai due scelte: l’audio ufficiale JW.org, che si apre nell’app, oppure la
-          voce di Siri, che legge il testo senza aprire l’app e funziona anche in CarPlay.
+          Hai due scelte, entrambe senza aprire l’app: l’audio ufficiale JW.org,
+          oppure la voce di Siri che legge il testo, utile anche in CarPlay.
         </p>
       </section>
 
@@ -38,21 +38,21 @@
         <h2>1. Audio ufficiale JW.org (consigliata)</h2>
         <ol class="steps">
           <li>In <strong>Comandi</strong> crea un nuovo comando personale.</li>
-          <li>Aggiungi l’azione <strong>Apri URL</strong> e incolla questo indirizzo:
+          <li>Aggiungi l’azione <strong>URL</strong> e incolla questo indirizzo:
             <code id="officialLink">…</code>
             <button type="button" class="secondary compact" id="copyOfficial">Copia</button>
           </li>
+          <li>Aggiungi <strong>Ottieni contenuto di URL</strong> con metodo GET.</li>
+          <li>Aggiungi <strong>Riproduci suono</strong> usando il risultato precedente.</li>
           <li>Rinomina il comando <strong>«Leggi la scrittura del giorno»</strong> e salvalo.</li>
           <li>Di’: «Ehi Siri, leggi la scrittura del giorno».</li>
         </ol>
         <p class="source">
-          Si apre l’app e parte l’audio ufficiale JW.org. Nelle Impostazioni dell’app
-          lascia attive «Usa audio ufficiale JW.org» e l’avvio automatico della lettura.
-          Se iPhone blocca l’avvio automatico, tocca una volta
-          «Tocca per ascoltare con l’audio ufficiale JW.org».
+          Siri riproduce solo il pezzo di oggi dell’audio ufficiale JW.org, senza
+          aprire l’app. La prima volta può metterci qualche secondo in più a partire.
         </p>
         <p class="actions">
-          <a class="primary link-btn" id="openOfficial" href="/?source=siri">Prova audio ufficiale</a>
+          <a class="primary link-btn" id="openOfficial" href="/api/daily-audio?source=official">Prova audio ufficiale</a>
         </p>
       </article>
 
@@ -88,7 +88,7 @@
       </article>
     </main>
     <script>
-      const officialUrl = `${location.origin}/?source=siri`;
+      const officialUrl = `${location.origin}/api/daily-audio?source=official`;
       const speakUrl = `${location.origin}/api/daily-speak`;
       document.getElementById("officialLink").textContent = officialUrl;
       document.getElementById("openOfficial").href = officialUrl;
