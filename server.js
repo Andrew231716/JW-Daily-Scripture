@@ -7,6 +7,7 @@ const { sendMp3 } = require("./lib/sendMp3");
 const pushConfigHandler = require("./api/push-config");
 const pushSubscriptionsHandler = require("./api/push-subscriptions");
 const pushCronHandler = require("./api/push-cron");
+const officialAudioHandler = require("./api/official-audio");
 
 const PORT = process.env.PORT || 3847;
 const app = express();
@@ -29,6 +30,8 @@ app.get("/api/voices", (_req, res) => {
     voices: ITALIAN_NEURAL_VOICES,
   });
 });
+
+app.get("/api/official-audio", officialAudioHandler);
 
 app.get("/api/daily-text", async (_req, res) => {
   try {

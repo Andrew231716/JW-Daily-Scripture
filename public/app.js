@@ -6,6 +6,7 @@ const DEFAULTS = {
   voiceId: "it-IT-IsabellaNeural",
   voiceURI: "",
   useDeviceVoice: false,
+  useOfficialAudio: true,
   rate: 1,
 };
 
@@ -27,6 +28,7 @@ const els = {
   voiceSelect: document.getElementById("voiceSelect"),
   rate: document.getElementById("rate"),
   useDeviceVoice: document.getElementById("useDeviceVoice"),
+  useOfficialAudio: document.getElementById("useOfficialAudio"),
   previewVoiceBtn: document.getElementById("previewVoiceBtn"),
   testNotifyBtn: document.getElementById("testNotifyBtn"),
   closeSettingsBtn: document.getElementById("closeSettingsBtn"),
@@ -42,6 +44,8 @@ let daily = null;
 let speaking = false;
 let audioEl = null;
 let neuralVoices = [];
+let officialAudio = null;
+let officialAudioPromise = null;
 let pushConfigPromise = null;
 let settings = loadSettings();
 
@@ -323,7 +327,119 @@ function speakDevice(text, { fromGate = false } = {}) {
   speechSynthesis.speak(utter);
 }
 
+
+function loadOfficialAudio() {
+  if (officialAudio) return Promise.resolve(officialAudio);
+  if (!officialAudioPromise) {
+    officialAudioPromise = fetchJson("/api/official-audio", 20000)
+      .then((data) => {
+        officialAudio = data;
+        return data;
+      })
+      .catch((error) => {
+        officialAudioPromise = null;
+        throw error;
+      });
+  }
+  return officialAudioPromise;
+}
+
+async function speakOfficial({ fromGate = false } = {}) {
+  stopSpeech();
+  els.status.textContent = "Sto preparando l'audio ufficiale JW.org…";
+
+  let meta;
+  try {
+    meta = await loadOfficialAudio();
+  } catch (error) {
+    console.error(error);
+    els.status.textContent =
+      "Audio ufficiale JW.org non disponibile: uso la voce scelta.";
+    await speakNeural({ fromGate });
+    return;
+  }
+
+  audioEl = new Audio();
+  audioEl.preload = "auto";
+  audioEl.playsInline = true;
+  audioEl.src = meta.url;
+
+  let started = false;
+  let fellBack = false;
+  const fallback = async () => {
+    if (fellBack || started) return;
+    fellBack = true;
+    stopSpeech();
+    els.status.textContent =
+      "Audio ufficiale JW.org non avviato: uso la voce scelta.";
+    await speakNeural({ fromGate });
+  };
+
+  audioEl.onplay = () => {
+    started = true;
+    hideTapGate();
+    markSpeaking(true);
+    els.status.textContent = "Lettura con audio ufficiale JW.org.";
+  };
+  audioEl.ontimeupdate = () => {
+    if (audioEl && audioEl.currentTime >= meta.endSeconds - 0.15) {
+      stopSpeech();
+      els.status.textContent = "Lettura completata (audio ufficiale JW.org).";
+    }
+  };
+  audioEl.onended = () => {
+    markSpeaking(false);
+    els.status.textContent = "Lettura completata (audio ufficiale JW.org).";
+  };
+  audioEl.onerror = () => {
+    if (!started) fallback();
+  };
+
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout")), 20000);
+      audioEl.onloadedmetadata = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      audioEl.addEventListener(
+        "error",
+        () => {
+          clearTimeout(timer);
+          reject(new Error("audio error"));
+        },
+        { once: true }
+      );
+    });
+    audioEl.currentTime = meta.startSeconds;
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 3000);
+      audioEl.addEventListener(
+        "seeked",
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true }
+      );
+    });
+    await audioEl.play();
+  } catch (error) {
+    console.error(error);
+    if (!fromGate && shouldAutoPlay()) {
+      stopSpeech();
+      showTapGate("Tocca per ascoltare con l'audio ufficiale JW.org.");
+    } else {
+      await fallback();
+    }
+  }
+}
+
 async function speak(text, opts = {}) {
+  if (settings.useOfficialAudio) {
+    await speakOfficial(opts);
+    return;
+  }
   if (settings.useDeviceVoice) {
     speakDevice(text, opts);
     return;
@@ -343,8 +459,9 @@ function renderDaily(data) {
   if (source === "siri") {
     els.status.textContent = "Apertura da Siri — avvio la lettura…";
   } else if (data.body) {
-    els.status.textContent =
-      "Pronto. Scegli una voce naturale in Impostazioni, poi Ascolta oppure usa Siri.";
+    els.status.textContent = settings.useOfficialAudio
+      ? "Pronto. Ascolta usa l'audio ufficiale JW.org; in Impostazioni puoi scegliere un'altra voce."
+      : "Pronto. Scegli una voce naturale in Impostazioni, poi Ascolta oppure usa Siri.";
   } else {
     els.status.textContent = "Contenuto incompleto: riprova tra poco.";
   }
@@ -500,6 +617,7 @@ function fillSettingsForm() {
   els.notifyEnabled.checked = settings.notifyEnabled;
   els.rate.value = String(settings.rate);
   if (els.useDeviceVoice) els.useDeviceVoice.checked = settings.useDeviceVoice;
+  if (els.useOfficialAudio) els.useOfficialAudio.checked = settings.useOfficialAudio;
   populateVoiceSelect();
   refreshSiriLink();
 }
@@ -528,6 +646,7 @@ async function init() {
   }
   fillSettingsForm();
   ensureSW().catch((error) => console.error(error));
+  if (settings.useOfficialAudio) loadOfficialAudio().catch(() => {});
 
   try {
     await loadDaily();
@@ -643,6 +762,7 @@ els.settingsForm.addEventListener("submit", async (event) => {
     autoPlay: els.autoPlay.checked,
     notifyEnabled: els.notifyEnabled.checked,
     useDeviceVoice: els.useDeviceVoice.checked,
+    useOfficialAudio: els.useOfficialAudio ? els.useOfficialAudio.checked : true,
     voiceId: els.useDeviceVoice.checked ? settings.voiceId : els.voiceSelect.value,
     voiceURI: els.useDeviceVoice.checked ? els.voiceSelect.value : settings.voiceURI,
     rate: Number(els.rate.value) || 1,

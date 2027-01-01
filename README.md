@@ -4,6 +4,8 @@ App web gratuita che ogni mattina ti manda una notifica e legge ad alta voce il 
 
 Stile e colori ispirati a Watchtower Online Library (`#4a6da7`, `#799fcc`).
 
+Il pulsante **Ascolta** usa di serie l'audio ufficiale italiano JW.org di *Esaminiamo le Scritture ogni giorno* (traccia mensile, segmento del giorno ricavato dai marcatori ufficiali, in streaming dal CDN JW.org); se non è disponibile, ripiega sulla voce neurale o del dispositivo scelta nelle impostazioni.
+
 ## Deploy pubblico
 
 Progetto pronto per Vercel (`api/` + `public/` + `vercel.json`).
